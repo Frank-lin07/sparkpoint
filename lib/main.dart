@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
-import 'theme/app_theme.dart';
+import 'data/almacen.dart';
 import 'screens/login_screen.dart';
+import 'screens/main_shell.dart';
+import 'theme/app_theme.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Almacen.cargar();
   runApp(const SparkPointApp());
 }
 
@@ -15,7 +19,9 @@ class SparkPointApp extends StatelessWidget {
       title: 'Spark Point',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.oscuro,
-      home: const LoginScreen(),
+      home: Almacen.usuarioActual != null
+          ? const MainShell()
+          : const LoginScreen(),
     );
   }
 }

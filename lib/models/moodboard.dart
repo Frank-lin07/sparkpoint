@@ -24,6 +24,31 @@ class Moodboard {
   String hex(Color c) =>
       '#${c.toARGB32().toRadixString(16).substring(2).toUpperCase()}';
 
+    Map<String, dynamic> toJson() => {
+        'tema': tema,
+        'estilo': estilo.nombre,
+        'paleta': paleta.map((c) => c.toARGB32()).toList(),
+        'palabras': palabras,
+        'tipoTitulo': tipoTitulo,
+        'tipoTexto': tipoTexto,
+        'texturas': texturas,
+      };
+
+  factory Moodboard.fromJson(Map<String, dynamic> j) {
+    return Moodboard(
+      tema: j['tema'] as String,
+      estilo: estilos.firstWhere(
+        (e) => e.nombre == j['estilo'],
+        orElse: () => estilos[0],
+      ),
+      paleta: (j['paleta'] as List).map((v) => Color(v as int)).toList(),
+      palabras: List<String>.from(j['palabras'] as List),
+      tipoTitulo: j['tipoTitulo'] as String,
+      tipoTexto: j['tipoTexto'] as String,
+      texturas: List<String>.from(j['texturas'] as List),
+    );
+  }
+
   /// Crea una propuesta según el estilo. Cada llamada da una variación.
   static Moodboard generar(String tema, Estilo estilo) {
     final Random azar = Random();

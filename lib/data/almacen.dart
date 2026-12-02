@@ -1,33 +1,125 @@
+import 'dart:convert';
+import 'package:crypto/crypto.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/moodboard.dart';
 
 class Usuario {
   final String nombre;
   final String correo;
-  final String clave;
+  final String claveHash;
 
-  Usuario(this.nombre, this.correo, this.clave);
+  /// Recibe la contraseña en texto y la guarda convertida en hash.
+  Usuario(this.nombre, this.correo, String clave) : claveHash = _hash(clave);
+
+  Usuario._(this.nombre, this.correo, this.claveHash);
+
+  static String _hash(String texto) =>
+      sha256.convert(utf8.encode(texto)).toString();
+
+  bool claveCorrecta(String clave) => claveHash == _hash(clave);
+
+  Map<String, dynamic> toJson() =>
+      {'nombre': nombre, 'correo': correo, 'claveHash': claveHash};
+
+  factory Usuario.fromJson(Map<String, dynamic> j) => Usuario._(
+        j['nombre'] as String,
+        j['correo'] as String,
+        j['claveHash'] as String,
+      );
 }
 
 class Carpeta {
-  final String nombre;
+  String nombre;
+  final String dueno;
   final List<Moodboard> moodboards;
 
-  Carpeta(this.nombre, [List<Moodboard>? iniciales])
+  Carpeta(this.nombre, this.dueno, [List<Moodboard>? iniciales])
       : moodboards = iniciales ?? [];
+
+  Map<String, dynamic> toJson() => {
+        'nombre': nombre,
+        'dueno': dueno,
+        'moodboards': moodboards.map((m) => m.toJson()).toList(),
+      };
+
+  factory Carpeta.fromJson(Map<String, dynamic> j) => Carpeta(
+        j['nombre'] as String,
+        j['dueno'] as String,
+        (j['moodboards'] as List)
+            .map((m) => Moodboard.fromJson(m as Map<String, dynamic>))
+            .toList(),
+      );
 }
 
-/// Almacén en memoria: lista de carpetas por proyecto.
+/// Almacén con persistencia: guarda usuarios, carpetas y la sesión
+/// en el dispositivo con shared_preferences.
 class Almacen {
-  static final List<Carpeta> carpetas = [
-    Carpeta('Cafetería juvenil'),
-    Carpeta('Packaging Orgánico'),
-  ];
+  static final List<Usuario> usuarios = [];
+  static final List<Carpeta> _todas = [];
+  static Usuario? _actual;
 
-  static final List<Usuario> usuarios = [
-    Usuario('franklin', 'franklin@sparkpoint.com', '123456'),
-  ];
+  static Usuario? get usuarioActual => _actual;
 
-  static Usuario? usuarioActual;
+  static set usuarioActual(Usuario? u) {
+    _actual = u;
+    guardarTodo();
+  }
+
+  /// Solo las carpetas del usuario que tiene la sesión abierta.
+  static List<Carpeta> get carpetas =>
+      _todas.where((c) => c.dueno == _actual?.nombre).toList();
+
+  static Future<void> cargar() async {
+    final p = await SharedPreferences.getInstance();
+    usuarios.clear();
+    _todas.clear();
+
+    try {
+      final u = p.getString('usuarios');
+      if (u != null) {
+        usuarios.addAll((jsonDecode(u) as List)
+            .map((e) => Usuario.fromJson(e as Map<String, dynamic>)));
+      }
+      final c = p.getString('carpetas');
+      if (c != null) {
+        _todas.addAll((jsonDecode(c) as List)
+            .map((e) => Carpeta.fromJson(e as Map<String, dynamic>)));
+      }
+    } catch (_) {
+      // Si los datos guardados están dañados, se empieza de cero.
+      usuarios.clear();
+      _todas.clear();
+    }
+
+    // Cuenta de demostración, solo si aún no existe ningún usuario.
+    if (usuarios.isEmpty) {
+      usuarios.add(Usuario('franklin', 'franklin@sparkpoint.com', '123456'));
+    }
+
+    final sesion = p.getString('sesion');
+    if (sesion != null) {
+      for (final u in usuarios) {
+        if (u.nombre == sesion) {
+          _actual = u;
+        }
+      }
+    }
+  }
+
+  static Future<void> guardarTodo() async {
+    final p = await SharedPreferences.getInstance();
+    await p.setString(
+        'usuarios', jsonEncode(usuarios.map((u) => u.toJson()).toList()));
+    await p.setString(
+        'carpetas', jsonEncode(_todas.map((c) => c.toJson()).toList()));
+    if (_actual == null) {
+      await p.remove('sesion');
+    } else {
+      await p.setString('sesion', _actual!.nombre);
+    }
+  }
+
+  // ---------- Usuarios ----------
 
   static bool usuarioExiste(String nombre, String correo) {
     return usuarios.any((u) =>
@@ -37,31 +129,40 @@ class Almacen {
 
   static void registrarUsuario(Usuario u) {
     usuarios.add(u);
+    guardarTodo();
   }
 
   /// Devuelve el usuario si las credenciales son correctas, o null.
   static Usuario? iniciarSesion(String identificador, String clave) {
-    for (final Usuario u in usuarios) {
-      final bool coincide =
+    for (final u in usuarios) {
+      final coincide =
           u.nombre.toLowerCase() == identificador.toLowerCase() ||
               u.correo.toLowerCase() == identificador.toLowerCase();
-      if (coincide && u.clave == clave) {
+      if (coincide && u.claveCorrecta(clave)) {
         return u;
       }
     }
     return null;
   }
 
-  static void crearCarpeta(String nombre) {
-    carpetas.add(Carpeta(nombre));
+  static void cerrarSesion() {
+    usuarioActual = null;
   }
+
+  // ---------- Carpetas ----------
 
   static bool existe(String nombre) {
     return carpetas
         .any((c) => c.nombre.toLowerCase() == nombre.toLowerCase());
   }
 
+  static void crearCarpeta(String nombre) {
+    _todas.add(Carpeta(nombre, _actual?.nombre ?? ''));
+    guardarTodo();
+  }
+
   static void guardar(Moodboard m, Carpeta destino) {
     destino.moodboards.add(m);
+    guardarTodo();
   }
 }
