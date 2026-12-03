@@ -1,61 +1,74 @@
 import 'package:flutter/material.dart';
+import '../data/almacen.dart';
 import '../theme/app_colors.dart';
 import '../widgets/logo_spark.dart';
-import '../data/almacen.dart';
+import 'carpeta_detalle_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   final VoidCallback alCrear;
+  final VoidCallback alVerCarpetas;
 
-  const HomeScreen({super.key, required this.alCrear});
+  const HomeScreen({
+    super.key,
+    required this.alCrear,
+    required this.alVerCarpetas,
+  });
 
-  Widget tarjetaProyecto(
-      BuildContext context, String titulo, String cantidad, String hora,
-      List<Color> colores) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.superficie,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            height: 90,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(colors: colores),
-              borderRadius: BorderRadius.circular(12),
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  Widget tarjetaCarpeta(Carpeta c) {
+    // El degradado sale de la paleta del último moodboard guardado.
+    final colores = c.moodboards.length >= 2
+        ? [c.moodboards.last.paleta[0], c.moodboards.last.paleta[1]]
+        : [AppColors.amarillo, AppColors.naranja];
+    final n = c.moodboards.length;
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: () async {
+        await Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => CarpetaDetalleScreen(carpeta: c)),
+        );
+        if (mounted) setState(() {});
+      },
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.superficie,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              height: 80,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(colors: colores),
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
-          ),
-          const SizedBox(height: 10),
-          Text(titulo,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelLarge),
-          const SizedBox(height: 4),
-          Text('$cantidad moodboards',
-              style: Theme.of(context).textTheme.bodyMedium),
-          const SizedBox(height: 4),
-          Text(hora,
-              style: const TextStyle(
-                  fontSize: 12, color: AppColors.textoSecundario)),
-        ],
+            const SizedBox(height: 10),
+            Text(c.nombre,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.labelLarge),
+            const SizedBox(height: 4),
+            Text('$n ${n == 1 ? 'moodboard' : 'moodboards'}',
+                style: Theme.of(context).textTheme.bodyMedium),
+          ],
+        ),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final proyectos = [
-      ['Cafetería juvenil', '3', 'Hace 2h',
-        [const Color(0xFFE07A2F), const Color(0xFF2D1B0E)]],
-      ['Novedad Cyberwear', '5', 'Ayer',
-        [const Color(0xFF00E5FF), const Color(0xFF3D1A78)]],
-      ['Packaging Orgánico', '2', 'Hace 3d',
-        [const Color(0xFF8FA58B), const Color(0xFF2E3B2C)]],
-      ['Festival Sonora', '4', 'Hace 1 sem',
-        [const Color(0xFFE91E63), const Color(0xFF311B92)]],
-    ];
+    final recientes = Almacen.carpetas.reversed.take(4).toList();
+    final nombre = Almacen.usuarioActual?.nombre ?? 'diseñador';
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -72,7 +85,7 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 24),
-            Text('¡Hola, ${Almacen.usuarioActual?.nombre ?? 'diseñador'}!',
+            Text('¡Hola, $nombre!',
                 style: Theme.of(context).textTheme.headlineMedium),
             const SizedBox(height: 4),
             Text('¿Qué idea vamos a encender hoy?',
@@ -88,13 +101,11 @@ class HomeScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Nuevo Moodboard',
+                  Text('Nuevo moodboard',
                       style: Theme.of(context).textTheme.titleLarge),
                   const SizedBox(height: 8),
-                  Text(
-                    'Transforma tu concepto Crossmedia en segundos con dirección de arte instantánea.',
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
+                  Text('Elige un tema y un estilo y obtén una base visual.',
+                      style: Theme.of(context).textTheme.bodyMedium),
                   const SizedBox(height: 16),
                   Container(
                     width: double.infinity,
@@ -108,39 +119,65 @@ class HomeScreen extends StatelessWidget {
                         shadowColor: Colors.transparent,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
-                      onPressed: alCrear,
-                      child: const Text(
-                        'Comenzar creación',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: Colors.black,
-                        ),
-                      ),
+                      onPressed: widget.alCrear,
+                      child: const Text('Comenzar',
+                          style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: Colors.black)),
                     ),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 28),
-            Text('Proyectos recientes',
-                style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 12),
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: proyectos.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                mainAxisExtent: 190,
-              ),
-              itemBuilder: (context, i) {
-                final p = proyectos[i];
-                return tarjetaProyecto(context, p[0] as String,
-                    p[1] as String, p[2] as String, p[3] as List<Color>);
-              },
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('Tus proyectos',
+                    style: Theme.of(context).textTheme.titleLarge),
+                if (Almacen.carpetas.length > 4)
+                  TextButton(
+                    onPressed: widget.alVerCarpetas,
+                    child: const Text('Ver todos'),
+                  ),
+              ],
             ),
+            const SizedBox(height: 12),
+            if (recientes.isEmpty)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: AppColors.superficie,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Column(
+                  children: [
+                    const Icon(Icons.folder_open,
+                        size: 44, color: AppColors.textoSecundario),
+                    const SizedBox(height: 10),
+                    Text('Aún no tienes proyectos',
+                        style: Theme.of(context).textTheme.labelLarge),
+                    const SizedBox(height: 4),
+                    Text('Crea tu primer moodboard y guárdalo en una carpeta.',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyMedium),
+                  ],
+                ),
+              )
+            else
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: recientes.length,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                  mainAxisExtent: 160,
+                ),
+                itemBuilder: (_, i) => tarjetaCarpeta(recientes[i]),
+              ),
           ],
         ),
       ),
