@@ -5,8 +5,8 @@ import '../models/moodboard.dart';
 
 class Usuario {
   final String nombre;
-  final String correo;
-  final String claveHash;
+  String correo;
+  String claveHash;
 
   /// Recibe la contraseña en texto y la guarda convertida en hash.
   Usuario(this.nombre, this.correo, String clave) : claveHash = _hash(clave);
@@ -17,6 +17,10 @@ class Usuario {
       sha256.convert(utf8.encode(texto)).toString();
 
   bool claveCorrecta(String clave) => claveHash == _hash(clave);
+
+    void cambiarClave(String clave) {
+    claveHash = _hash(clave);
+  }
 
   Map<String, dynamic> toJson() =>
       {'nombre': nombre, 'correo': correo, 'claveHash': claveHash};
@@ -120,6 +124,34 @@ class Almacen {
   }
 
   // ---------- Usuarios ----------
+
+    static bool correoEnUso(String correo) {
+    return usuarios.any((u) =>
+        u != _actual && u.correo.toLowerCase() == correo.toLowerCase());
+  }
+
+  static void cambiarCorreo(String correo) {
+    _actual?.correo = correo;
+    guardarTodo();
+  }
+
+  static void cambiarClave(String nueva) {
+    _actual?.cambiarClave(nueva);
+    guardarTodo();
+  }
+
+  /// Elimina la cuenta actual con todas sus carpetas y cierra la sesión.
+  static void eliminarCuenta() {
+    final u = _actual;
+    if (u == null) return;
+    _todas.removeWhere((c) => c.dueno == u.nombre);
+    usuarios.remove(u);
+    _actual = null;
+    guardarTodo();
+  }
+
+  static int get totalMoodboards =>
+      carpetas.fold(0, (suma, c) => suma + c.moodboards.length);
 
   static bool usuarioExiste(String nombre, String correo) {
     return usuarios.any((u) =>

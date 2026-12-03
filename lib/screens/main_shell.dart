@@ -4,6 +4,7 @@ import 'home_screen.dart';
 import 'crear_screen.dart';
 import 'generando_screen.dart';
 import 'carpetas_screen.dart';
+import 'perfil_screen.dart';
 
 class MainShell extends StatefulWidget {
   final int pestanaInicial;
@@ -33,7 +34,7 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final List<Widget> pantallas = [
-      HomeScreen(alCrear: () => irA(1)),
+      HomeScreen(alCrear: () => irA(1), alVerCarpetas: () => irA(2)),
       CrearScreen(alGenerar: (tema, estilo) {
         Navigator.push(
           context,
@@ -42,7 +43,7 @@ class _MainShellState extends State<MainShell> {
         );
       }),
       const CarpetasScreen(),
-      proximamente('Perfil'),
+      const PerfilScreen(),
     ];
 
     return Scaffold(
