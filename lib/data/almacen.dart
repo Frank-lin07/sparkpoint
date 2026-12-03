@@ -165,4 +165,19 @@ class Almacen {
     destino.moodboards.add(m);
     guardarTodo();
   }
+
+  static void renombrarCarpeta(Carpeta c, String nuevoNombre) {
+    c.nombre = nuevoNombre;
+    guardarTodo();
+  }
+
+  static void eliminarCarpeta(Carpeta c) {
+    _todas.remove(c);
+    guardarTodo();
+  }
+
+  static void eliminarMoodboard(Carpeta c, Moodboard m) {
+    c.moodboards.remove(m);
+    guardarTodo();
+  }
 }
