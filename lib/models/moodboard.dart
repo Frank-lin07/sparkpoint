@@ -34,6 +34,17 @@ class Moodboard {
         'texturas': texturas,
       };
 
+        String resumenTexto() {
+      final b = StringBuffer()
+      ..writeln('Moodboard «$tema» · estilo ${estilo.nombre}')
+      ..writeln('Paleta: ${paleta.map(hex).join(', ')}')
+      ..writeln('Palabras clave: ${palabras.join(', ')}')
+      ..writeln('Tipografías: $tipoTitulo / $tipoTexto')
+      ..writeln('Texturas: ${texturas.join(', ')}')
+      ..write('Creado con Spark Point');
+    return b.toString();
+  }
+
   factory Moodboard.fromJson(Map<String, dynamic> j) {
     return Moodboard(
       tema: j['tema'] as String,

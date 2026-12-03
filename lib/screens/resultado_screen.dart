@@ -47,7 +47,7 @@ class ResultadoScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColors.fondo,
-        title: Text(soloLectura ? 'Moodboard guardado' : 'Detalle de moodboard'),
+        title: Text(soloLectura ? 'Moodboard guardado' : 'Tu Moodboard'),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
@@ -62,7 +62,7 @@ class ResultadoScreen extends StatelessWidget {
             const SizedBox(height: 6),
             Text(m.tema, style: Theme.of(context).textTheme.headlineMedium),
 
-            titulo(context, Icons.palette_outlined, 'Armonía cromática'),
+            titulo(context, Icons.palette_outlined, 'Paleta de Colores'),
             Row(
               children: [
                 for (final Color c in m.paleta)
@@ -87,7 +87,7 @@ class ResultadoScreen extends StatelessWidget {
               ],
             ),
 
-            titulo(context, Icons.label_outline, 'Concepto y palabras clave'),
+            titulo(context, Icons.label_outline, 'Palabras Clave'),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -108,7 +108,7 @@ class ResultadoScreen extends StatelessWidget {
               ],
             ),
 
-            titulo(context, Icons.text_fields, 'Tipografías sugeridas'),
+            titulo(context, Icons.text_fields, 'Tipografías Sugeridas'),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),

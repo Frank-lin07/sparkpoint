@@ -1,169 +1,71 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 import '../models/moodboard.dart';
-import '../screens/confirmacion_screen.dart';
 import '../theme/app_colors.dart';
 
-/// Abre la hoja inferior de Compartir.
+/// Hoja inferior para compartir un moodboard.
 void mostrarCompartir(BuildContext contexto, Moodboard moodboard) {
+  final mensajes = ScaffoldMessenger.of(contexto);
+
   showModalBottomSheet(
     context: contexto,
     backgroundColor: AppColors.superficie,
-    isScrollControlled: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
-    builder: (_) =>
-        _CompartirSheet(contextoPadre: contexto, moodboard: moodboard),
-  );
-}
-
-class _CompartirSheet extends StatefulWidget {
-  final BuildContext contextoPadre;
-  final Moodboard moodboard;
-
-  const _CompartirSheet(
-      {required this.contextoPadre, required this.moodboard});
-
-  @override
-  State<_CompartirSheet> createState() => _CompartirSheetState();
-}
-
-class _CompartirSheetState extends State<_CompartirSheet> {
-  bool verUsuarios = false;
-  String filtro = '';
-
-  final List<String> usuarios = [
-    '@carlos.design',
-    '@laura_crossmedia',
-    '@sofia.visual',
-    '@andres_brand',
-  ];
-
-  /// Cierra la hoja y abre la confirmación de envío.
-  void enviar(String destino) {
-    Navigator.pop(context);
-    Navigator.push(
-      widget.contextoPadre,
-      MaterialPageRoute(
-        builder: (_) => ConfirmacionScreen.envio(
-            moodboard: widget.moodboard, destino: destino),
-      ),
-    );
-  }
-
-  Widget opcion(IconData icono, String titulo, VoidCallback alTocar,
-      {String? subtitulo}) {
-    return ListTile(
-      leading: CircleAvatar(
-        backgroundColor: AppColors.fondo,
-        child: Icon(icono, color: AppColors.amarillo),
-      ),
-      title: Text(titulo),
-      subtitle: subtitulo == null ? null : Text(subtitulo),
-      trailing: const Icon(Icons.chevron_right),
-      onTap: alTocar,
-    );
-  }
-
-  Widget listaOpciones() {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        opcion(Icons.download, 'Descargar imagen',
-            () => enviar('tu dispositivo')),
-        opcion(Icons.chat, 'WhatsApp', () => enviar('WhatsApp')),
-        opcion(Icons.push_pin, 'Pinterest', () => enviar('Pinterest')),
-        opcion(Icons.camera_alt, 'Instagram', () => enviar('Instagram')),
-        opcion(Icons.group, 'Usuarios de Spark Point', () {
-          setState(() {
-            verUsuarios = true;
-          });
-        }, subtitulo: 'Compartir con otros diseñadores'),
-      ],
-    );
-  }
-
-  Widget listaUsuarios() {
-    final List<String> resultados = usuarios
-        .where((u) => u.toLowerCase().contains(filtro.toLowerCase()))
-        .toList();
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        TextField(
-          autofocus: true,
-          onChanged: (texto) {
-            setState(() {
-              filtro = texto.trim();
-            });
-          },
-          decoration: const InputDecoration(
-            hintText: 'Buscar diseñador por @usuario...',
-            prefixIcon: Icon(Icons.search, color: AppColors.textoSecundario),
-          ),
-        ),
-        const SizedBox(height: 12),
-        if (resultados.isEmpty)
-          const Padding(
-            padding: EdgeInsets.all(16),
-            child: Text('No se encontraron diseñadores.'),
-          )
-        else
-          for (final String u in resultados)
-            ListTile(
-              leading: const CircleAvatar(
-                backgroundColor: AppColors.fondo,
-                child: Icon(Icons.person, color: AppColors.amarillo),
-              ),
-              title: Text(u, style: const TextStyle(color: AppColors.amarillo)),
-              trailing: FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.amarillo,
-                  foregroundColor: Colors.black,
-                ),
-                onPressed: () => enviar(u),
-                child: const Text('Enviar'),
-              ),
-            ),
-        TextButton(
-          onPressed: () {
-            setState(() {
-              verUsuarios = false;
-              filtro = '';
-            });
-          },
-          child: const Text('Volver a las opciones'),
-        ),
-      ],
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-          20, 20, 20, MediaQuery.of(context).viewInsets.bottom + 20),
-      child: SingleChildScrollView(
+    builder: (hoja) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Compartir moodboard',
-                style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 12),
-            if (verUsuarios) listaUsuarios() else listaOpciones(),
-            if (!verUsuarios)
-              SizedBox(
-                width: double.infinity,
-                child: TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancelar'),
-                ),
+                style: Theme.of(contexto).textTheme.titleLarge),
+            const SizedBox(height: 8),
+            ListTile(
+              leading: const CircleAvatar(
+                backgroundColor: AppColors.fondo,
+                child: Icon(Icons.share, color: AppColors.amarillo),
               ),
+              title: const Text('Compartir'),
+              subtitle: const Text('WhatsApp, correo, redes y más'),
+              onTap: () async {
+                Navigator.pop(hoja);
+                await SharePlus.instance.share(
+                  ShareParams(
+                    text: moodboard.resumenTexto(),
+                    subject: 'Moodboard ${moodboard.tema}',
+                  ),
+                );
+              },
+            ),
+            ListTile(
+              leading: const CircleAvatar(
+                backgroundColor: AppColors.fondo,
+                child: Icon(Icons.copy, color: AppColors.amarillo),
+              ),
+              title: const Text('Copiar texto'),
+              onTap: () async {
+                Navigator.pop(hoja);
+                await Clipboard.setData(
+                    ClipboardData(text: moodboard.resumenTexto()));
+                mensajes.showSnackBar(
+                  const SnackBar(content: Text('Copiado al portapapeles.')),
+                );
+              },
+            ),
+            SizedBox(
+              width: double.infinity,
+              child: TextButton(
+                onPressed: () => Navigator.pop(hoja),
+                child: const Text('Cancelar'),
+              ),
+            ),
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
 }

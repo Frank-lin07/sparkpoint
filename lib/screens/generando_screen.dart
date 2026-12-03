@@ -64,7 +64,7 @@ class _GenerandoScreenState extends State<GenerandoScreen>
                     style: Theme.of(context).textTheme.headlineMedium),
                 const SizedBox(height: 12),
                 Text(
-                  'Sintetizando paleta, tipografías y texturas para «${widget.tema}» en estilo ${widget.estilo.nombre}.',
+                  '«${widget.tema}» · estilo ${widget.estilo.nombre}',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
