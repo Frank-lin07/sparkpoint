@@ -130,7 +130,7 @@ class ConfirmacionScreen extends StatelessWidget {
                     ),
                     onPressed: () => volverAlHome(context, pestana: 2),
                     icon: const Icon(Icons.folder_open),
-                    label: const Text('Ver en mis carpetas'),
+                    label: const Text('Ver mis carpetas'),
                   ),
                 ),
               ],
