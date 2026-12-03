@@ -7,8 +7,9 @@ import '../widgets/compartir_sheet.dart';
 
 class ResultadoScreen extends StatelessWidget {
   final Moodboard moodboard;
+  final bool soloLectura;
 
-  const ResultadoScreen({super.key, required this.moodboard});
+  const ResultadoScreen({super.key, required this.moodboard, this.soloLectura = false,});
 
   Widget titulo(BuildContext context, IconData icono, String texto) {
     return Padding(
@@ -46,7 +47,7 @@ class ResultadoScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColors.fondo,
-        title: const Text('Detalle de moodboard'),
+        title: Text(soloLectura ? 'Moodboard guardado' : 'Detalle de moodboard'),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
@@ -151,7 +152,9 @@ class ResultadoScreen extends StatelessWidget {
           ],
         ),
       ),
-      bottomNavigationBar: SafeArea(
+      bottomNavigationBar: soloLectura
+          ? null
+          : SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Row(
