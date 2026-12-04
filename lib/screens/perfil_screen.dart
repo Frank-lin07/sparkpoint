@@ -135,6 +135,20 @@ class _PerfilScreenState extends State<PerfilScreen> {
     }
   }
 
+    Future<void> generarCodigo() async {
+    final ok = await confirmar(
+      context,
+      titulo: 'Código de recuperación',
+      texto: 'Se generará un código nuevo y el anterior dejará de servir.',
+      accion: 'Generar',
+    );
+    if (!ok || !mounted) return;
+
+    final codigo = usuario.asignarCodigo();
+    Almacen.guardarCambios();
+    await mostrarCodigo(context, codigo);
+  }
+
   Future<void> eliminarCuenta() async {
     final ok = await confirmar(
       context,
@@ -214,6 +228,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
           const SizedBox(height: 16),
           accion(Icons.mail_outline, 'Cambiar correo', editarCorreo),
           accion(Icons.lock_outline, 'Cambiar contraseña', cambiarClave),
+          accion(Icons.key, 'Código de recuperación', generarCodigo),
           accion(Icons.logout, 'Cerrar sesión', cerrarSesion),
           const Divider(),
           accion(Icons.delete_forever, 'Eliminar cuenta', eliminarCuenta,

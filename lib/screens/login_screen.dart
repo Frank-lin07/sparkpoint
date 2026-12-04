@@ -4,6 +4,8 @@ import '../theme/app_theme.dart';
 import '../widgets/logo_spark.dart';
 import '../screens/main_shell.dart';
 import '../data/almacen.dart';
+import '../widgets/dialogos.dart';
+import 'recuperar_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -50,7 +52,7 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  void enviar() {
+Future<void> enviar() async {
     final String usuario = usuarioCtrl.text.trim();
     final String correo = correoCtrl.text.trim();
     final String clave = claveCtrl.text;
@@ -81,6 +83,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
       final Usuario nuevo = Usuario(usuario, correo, clave);
       Almacen.registrarUsuario(nuevo);
+      final codigo = nuevo.asignarCodigo();
+      Almacen.guardarCambios();
+      await mostrarCodigo(context, codigo);
+      if (!mounted) return;
       entrar(nuevo);
     } else {
       if (usuario.isEmpty || clave.isEmpty) {
@@ -236,6 +242,15 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
+                                    if (!esRegistro)
+                    TextButton(
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const RecuperarScreen()),
+                      ),
+                      child: const Text('¿Olvidaste tu contraseña?'),
+                    ),
                 ],
               ),
             ),

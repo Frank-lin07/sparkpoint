@@ -2,33 +2,56 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/moodboard.dart';
+import 'dart:math';
 
 class Usuario {
   final String nombre;
   String correo;
   String claveHash;
+  String? codigoHash;
 
   /// Recibe la contraseña en texto y la guarda convertida en hash.
   Usuario(this.nombre, this.correo, String clave) : claveHash = _hash(clave);
 
-  Usuario._(this.nombre, this.correo, this.claveHash);
+  Usuario._(this.nombre, this.correo, this.claveHash, this.codigoHash);
 
   static String _hash(String texto) =>
       sha256.convert(utf8.encode(texto)).toString();
 
   bool claveCorrecta(String clave) => claveHash == _hash(clave);
 
-    void cambiarClave(String clave) {
+  void cambiarClave(String clave) {
     claveHash = _hash(clave);
   }
 
-  Map<String, dynamic> toJson() =>
-      {'nombre': nombre, 'correo': correo, 'claveHash': claveHash};
+  /// Crea un código nuevo (ej. K7M2-9QXA), guarda solo su hash y lo devuelve.
+  String asignarCodigo() {
+    const letras = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // sin 0, O, 1, I
+    final azar = Random.secure();
+    final bruto =
+        List.generate(8, (_) => letras[azar.nextInt(letras.length)]).join();
+    codigoHash = _hash(bruto);
+    return '${bruto.substring(0, 4)}-${bruto.substring(4)}';
+  }
+
+  bool codigoCorrecto(String codigo) {
+    if (codigoHash == null) return false;
+    final limpio = codigo.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
+    return codigoHash == _hash(limpio);
+  }
+
+  Map<String, dynamic> toJson() => {
+        'nombre': nombre,
+        'correo': correo,
+        'claveHash': claveHash,
+        'codigoHash': codigoHash,
+      };
 
   factory Usuario.fromJson(Map<String, dynamic> j) => Usuario._(
         j['nombre'] as String,
         j['correo'] as String,
         j['claveHash'] as String,
+        j['codigoHash'] as String?,
       );
 }
 
@@ -179,6 +202,17 @@ class Almacen {
 
   static void cerrarSesion() {
     usuarioActual = null;
+  }
+
+  static Usuario? buscarUsuario(String nombre) {
+    for (final u in usuarios) {
+      if (u.nombre.toLowerCase() == nombre.toLowerCase()) return u;
+    }
+    return null;
+  }
+
+  static void guardarCambios() {
+    guardarTodo();
   }
 
   // ---------- Carpetas ----------
