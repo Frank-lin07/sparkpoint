@@ -118,10 +118,6 @@ class Almacen {
       _todas.clear();
     }
 
-    // Cuenta de demostración, solo si aún no existe ningún usuario.
-    if (usuarios.isEmpty) {
-      usuarios.add(Usuario('franklin', 'franklin@sparkpoint.com', '123456'));
-    }
 
     final sesion = p.getString('sesion');
     if (sesion != null) {
