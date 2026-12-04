@@ -21,9 +21,9 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   Widget tarjetaCarpeta(Carpeta c) {
     // El degradado sale de la paleta del último moodboard guardado.
-    final colores = c.moodboards.length >= 2
-        ? [c.moodboards.last.paleta[0], c.moodboards.last.paleta[1]]
-        : [AppColors.amarillo, AppColors.naranja];
+    final List<Color> colores = c.moodboards.isNotEmpty
+        ? c.moodboards.last.paleta.take(3).toList()
+        : [AppColors.superficie, AppColors.fondo];
     final n = c.moodboards.length;
 
     return InkWell(
