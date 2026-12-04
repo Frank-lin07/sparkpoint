@@ -3,6 +3,9 @@ import '../data/almacen.dart';
 import '../theme/app_colors.dart';
 import '../widgets/dialogos.dart';
 import 'login_screen.dart';
+import 'package:share_plus/share_plus.dart';
+import '../data/textos_legales.dart';
+import 'legal_screen.dart';
 
 class PerfilScreen extends StatefulWidget {
   const PerfilScreen({super.key});
@@ -149,6 +152,20 @@ class _PerfilScreenState extends State<PerfilScreen> {
     await mostrarCodigo(context, codigo);
   }
 
+    void abrirLegal(String titulo, List<List<String>> secciones) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => LegalScreen(titulo: titulo, secciones: secciones),
+      ),
+    );
+  }
+
+  Future<void> compartirApp() async {
+    await SharePlus.instance
+        .share(ShareParams(text: textoCompartirApp, subject: 'Spark Point'));
+  }
+
   Future<void> eliminarCuenta() async {
     final ok = await confirmar(
       context,
@@ -230,6 +247,13 @@ class _PerfilScreenState extends State<PerfilScreen> {
           accion(Icons.lock_outline, 'Cambiar contraseña', cambiarClave),
           accion(Icons.key, 'Código de recuperación', generarCodigo),
           accion(Icons.logout, 'Cerrar sesión', cerrarSesion),
+          accion(Icons.share, 'Compartir Spark Point', compartirApp),
+          accion(Icons.privacy_tip_outlined, 'Política de privacidad',
+              () => abrirLegal('Política de privacidad', politicaPrivacidad)),
+          accion(Icons.description_outlined, 'Términos de uso',
+              () => abrirLegal('Términos de uso', terminosUso)),
+          accion(Icons.security, 'Seguridad',
+              () => abrirLegal('Seguridad', seguridadApp)),
           const Divider(),
           accion(Icons.delete_forever, 'Eliminar cuenta', eliminarCuenta,
               color: Colors.redAccent),

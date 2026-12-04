@@ -6,6 +6,8 @@ import '../screens/main_shell.dart';
 import '../data/almacen.dart';
 import '../widgets/dialogos.dart';
 import 'recuperar_screen.dart';
+import '../data/textos_legales.dart';
+import 'legal_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -17,6 +19,7 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   bool esRegistro = false;
   bool ocultarClave = true;
+  bool aceptaTerminos = false;
     String? error;
 
   final TextEditingController usuarioCtrl = TextEditingController();
@@ -36,7 +39,7 @@ class _LoginScreenState extends State<LoginScreen> {
   void cambiarModo(bool registro) {
     setState(() {
       esRegistro = registro;
-      error = null;
+      aceptaTerminos = false; error = null;
     });
   }
 
@@ -78,6 +81,11 @@ Future<void> enviar() async {
       }
       if (Almacen.usuarioExiste(usuario, correo)) {
         setState(() => error = 'Ese usuario o correo ya está registrado.');
+        return;
+      }
+            if (!aceptaTerminos) {
+        setState(() => error =
+            'Debes aceptar los términos y la política de privacidad.');
         return;
       }
 
@@ -208,6 +216,45 @@ Future<void> enviar() async {
                     campo('Confirmar contraseña', confirmarCtrl,
                         Icons.lock_outline,
                         esClave: true),
+                                    if (esRegistro) ...[
+                    CheckboxListTile(
+                      value: aceptaTerminos,
+                      onChanged: (v) =>
+                          setState(() => aceptaTerminos = v ?? false),
+                      controlAffinity: ListTileControlAffinity.leading,
+                      contentPadding: EdgeInsets.zero,
+                      activeColor: AppColors.amarillo,
+                      title: const Text(
+                          'Acepto los términos y la política de privacidad',
+                          style: TextStyle(fontSize: 14)),
+                    ),
+                    Wrap(
+                      children: [
+                        TextButton(
+                          onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const LegalScreen(
+                                  titulo: 'Política de privacidad',
+                                  secciones: politicaPrivacidad),
+                            ),
+                          ),
+                          child: const Text('Ver privacidad'),
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const LegalScreen(
+                                  titulo: 'Términos de uso',
+                                  secciones: terminosUso),
+                            ),
+                          ),
+                          child: const Text('Ver términos'),
+                        ),
+                      ],
+                    ),
+                  ],
                   if (error != null)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
